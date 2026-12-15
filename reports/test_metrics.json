@@ -1,0 +1,24 @@
+{
+  "selected_model": "Soft voting",
+  "threshold": 0.2380017146950072,
+  "test_average_precision": 0.8167466944573162,
+  "test_roc_auc": 0.9703075803929693,
+  "test_precision": 0.7524752475247525,
+  "test_recall": 0.8,
+  "test_f1": 0.7755102040816326,
+  "confusion_matrix": [
+    [
+      56626,
+      25
+    ],
+    [
+      19,
+      76
+    ]
+  ],
+  "split_sizes": [
+    170235,
+    56745,
+    56746
+  ]
+}

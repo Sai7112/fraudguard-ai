@@ -1,0 +1,60 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Original datasets
+data/*.csv
+data/*.zip
+
+# Application logs
+logs/
+*.log
+
+# Local backup files
+*_backup.py
+
+# Temporary testing files
+invalid_transactions.csv
+predictions*.csv
+
+# Environment variables and secrets
+.env
+.env.*
+.streamlit/secrets.toml
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Model artifacts
+models/*.joblib
+models_v3/*.joblib
+
+# Required trained models
+!models/fraud.joblib
+!models_v3/fraud.joblib
+# Generated CI reports
+test-results.xml
+# Temporary verification environment
+.venv_verify/
+# Keep model artifacts and dataset-derived transactions local
+models/*.joblib
+models_v3/*.joblib
+sample_transactions.csv
+reports_v3/shap_reference.csv

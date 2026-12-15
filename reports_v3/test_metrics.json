@@ -1,0 +1,33 @@
+{
+  "selected_model": "Calibrated weighted voting",
+  "threshold": 0.08411222755018763,
+  "test_average_precision": 0.8115214745095057,
+  "test_roc_auc": 0.9638893353487512,
+  "test_precision": 0.8902439024390244,
+  "test_recall": 0.7684210526315789,
+  "test_f1": 0.8248587570621468,
+  "test_brier": 0.0004957278262723231,
+  "confusion_matrix": [
+    [
+      56642,
+      9
+    ],
+    [
+      22,
+      73
+    ]
+  ],
+  "split_sizes": [
+    170235,
+    56745,
+    56746
+  ],
+  "illustrative_cost": 229.0,
+  "fp_cost": 1,
+  "fn_cost": 10,
+  "weights": [
+    0.8243569780694358,
+    0.8068470669282389,
+    0.8139301223467861
+  ]
+}

@@ -1,0 +1,4 @@
+model,cv_ap,cv_std,parameters,seconds
+rf,0.8243569780694358,0.0702894711639538,"{'n_estimators': 120, 'min_samples_leaf': 2, 'max_depth': 16}",504.99172760001966
+xgb,0.8068470669282389,0.08402083062018129,"{'n_estimators': 120, 'max_depth': 4, 'learning_rate': 0.1}",22.10130899999058
+lgb,0.8139301223467861,0.08419027606475664,"{'num_leaves': 31, 'n_estimators': 120, 'learning_rate': 0.1}",25.245133699994767
