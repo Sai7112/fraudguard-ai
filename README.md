@@ -1,47 +1,124 @@
 # FraudGuard AI — Credit Card Fraud Detection
 
-FraudGuard AI is a machine learning project for detecting potentially fraudulent credit card transactions. I developed this project to explore imbalanced classification, ensemble learning, model calibration, explainable AI and the deployment of machine learning models through a web application.
+[![CI](https://github.com/Sai7112/fraudguard-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/Sai7112/fraudguard-ai/actions/workflows/ci.yml)
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://fraudguard-ai-skr.streamlit.app)
+![Python](https://img.shields.io/badge/Python-3.11-blue)
+![Tests](https://img.shields.io/badge/Tests-83%20Passed-brightgreen)
+![Core Coverage](https://img.shields.io/badge/Core%20Coverage-100%25-brightgreen)
+![Machine Learning](https://img.shields.io/badge/Machine%20Learning-Ensemble-orange)
+![Explainability](https://img.shields.io/badge/Explainability-SHAP-purple)
 
-The project compares different machine learning algorithms and implements two ensemble models. An interactive Streamlit dashboard allows users to screen transactions, compare model performance, understand predictions and analyze the cost of incorrect classifications.
+## Project Overview
 
-## Features
+FraudGuard AI is an end-to-end machine learning project designed to identify potentially fraudulent credit card transactions using ensemble learning, probability calibration, threshold optimization and explainable artificial intelligence.
 
-- Single transaction and batch CSV screening.
-- Baseline and calibrated ensemble models.
+I developed this project to explore the practical challenges of highly imbalanced classification, model evaluation, fraud screening, explainability and machine learning deployment.
+
+The project compares multiple machine learning algorithms and implements two ensemble models. An interactive Streamlit dashboard allows users to screen transactions, compare model performance, understand individual predictions and analyze the cost of incorrect classifications.
+
+The application also incorporates automated testing, continuous integration, model integrity verification, input validation and centralized logging.
+
+**Live Application:** https://fraudguard-ai-skr.streamlit.app
+
+**GitHub Repository:** https://github.com/Sai7112/fraudguard-ai
+
+---
+
+## Problem Statement
+
+Credit card fraud detection is a challenging machine learning problem because fraudulent transactions represent a very small proportion of overall financial transactions.
+
+Traditional classification approaches that focus primarily on accuracy may perform poorly when detecting minority-class transactions.
+
+An effective fraud detection system must balance:
+
+- Detection of fraudulent transactions.
+- Reduction of unnecessary fraud alerts.
+- Minimization of missed fraudulent transactions.
+- Interpretability of model predictions.
+- Computational efficiency.
+- Reliability of the screening application.
+
+FraudGuard AI addresses these challenges through ensemble learning, imbalanced classification techniques, probability calibration, validation-based threshold selection and explainable AI.
+
+## Project Objectives
+
+- Develop machine learning models for credit card fraud detection.
+- Address highly imbalanced transaction data.
+- Compare multiple classification algorithms.
+- Improve precision and F1-score through ensemble learning.
+- Reduce unnecessary false-positive alerts.
+- Analyze the trade-off between false positives and false negatives.
+- Explain individual model predictions using SHAP.
+- Develop an interactive transaction screening application.
+- Implement automated software testing and continuous integration.
+- Deploy the application through Streamlit Community Cloud.
+
+---
+
+## Key Features
+
+- Two independently trained ensemble model versions.
+- Single transaction screening.
+- Batch CSV transaction screening.
+- Built-in synthetic demonstration dataset.
 - Adjustable fraud detection threshold.
+- Transaction-level fraud scores.
+- Review and Not flagged screening decisions.
+- Relative transaction priority classification.
 - Interactive model performance comparison.
-- Local SHAP explanations.
-- Global feature importance analysis.
+- Precision-recall and ROC curve visualization.
+- Confusion matrix analysis.
 - False-positive and false-negative cost analysis.
-- Dataset statistics and visualization.
+- Global permutation feature importance.
+- Local SHAP waterfall explanations.
+- Automatically loaded synthetic SHAP reference dataset.
+- Optional custom SHAP reference CSV upload.
+- Dataset statistics and feature summaries.
+- Transaction search and decision filtering.
 - Downloadable prediction results.
 - Input validation and error handling.
-- Centralized application logging with log rotation.
+- Centralized application logging.
+- SHA-256 model integrity verification.
 - Automated unit, integration and application testing.
-- GitHub Actions continuous integration workflow.
+- GitHub Actions continuous integration.
+- Cloud deployment through Streamlit.
+
+---
 
 ## Technologies Used
 
 | Category | Technologies |
 |---|---|
-| Programming | Python 3.11 |
+| Programming Language | Python 3.11 |
 | Machine Learning | Scikit-learn, XGBoost, LightGBM |
-| Imbalanced Learning | SMOTE, class weighting |
+| Ensemble Learning | Soft Voting, Weighted Voting |
+| Imbalanced Learning | SMOTE, Class Weighting |
+| Hyperparameter Selection | Grid Search, Cross-Validation |
+| Probability Calibration | Sigmoid Calibration |
 | Data Processing | NumPy, Pandas |
 | Visualization | Matplotlib |
-| Explainability | SHAP, permutation importance |
+| Explainable AI | SHAP, Permutation Importance |
 | Web Application | Streamlit |
 | Model Serialization | Joblib |
-| Testing | Pytest, Pytest-cov |
+| Automated Testing | Pytest |
+| Code Coverage | Pytest-cov |
 | Logging | Python Logging |
+| Model Integrity | SHA-256 |
 | Version Control | Git, GitHub |
 | Continuous Integration | GitHub Actions |
+| Deployment | Streamlit Community Cloud |
+| Development Environment | Visual Studio Code |
+
+---
 
 ## Dataset
 
 The project uses the Credit Card Fraud Detection dataset provided by the Machine Learning Group at Université Libre de Bruxelles (ULB) in collaboration with Worldline.
 
 The dataset contains anonymized credit card transactions collected over two days in September 2013.
+
+### Dataset Characteristics
 
 | Description | Value |
 |---|---:|
@@ -52,201 +129,670 @@ The dataset contains anonymized credit card transactions collected over two days
 | Duplicate records removed | 1,081 |
 | Records after preprocessing | 283,726 |
 | Input features | 30 |
+| Target variable | Class |
+| Classification type | Binary classification |
 
-The input features include Time, Amount and 28 anonymized PCA features (V1–V28). The target variable, Class, indicates whether a transaction is legitimate (0) or fraudulent (1).
+### Input Features
 
-Dataset: https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud
+The dataset contains:
+
+- Time — elapsed time in seconds relative to the first transaction.
+- Amount — transaction amount.
+- V1–V28 — anonymized numerical features obtained through PCA.
+- Class — target variable.
+
+The target variable is represented as:
+
+- Class 0: Legitimate transaction.
+- Class 1: Fraudulent transaction.
+
+The original meanings of the PCA-transformed features are unavailable because of confidentiality requirements.
+
+### Dataset Source
+
+https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud
+
+The original training dataset is not included in this repository.
+
+---
+
+## System Architecture
+
+```text
+                 Credit Card Dataset
+                         |
+                         v
+                  Data Preprocessing
+                         |
+                         v
+                 Stratified Data Split
+                         |
+          +--------------+--------------+
+          |              |              |
+          v              v              v
+      Training       Validation       Testing
+          |              |              |
+          v              |              |
+      Model Training     |              |
+          |              |              |
+          v              v              |
+     Hyperparameter Selection           |
+          |                             |
+          v                             |
+      Ensemble Learning                 |
+          |                             |
+    +-----+----------------+            |
+    |                      |            |
+    v                      v            |
+ V2 Baseline          V3 Calibrated     |
+ Soft Voting          Weighted Voting   |
+    |                      |            |
+    +----------+-----------+            |
+               |                        |
+               v                        |
+       Threshold Optimization           |
+               |                        |
+               v                        v
+            Model Evaluation and Comparison
+                         |
+                         v
+                 Model Serialization
+                         |
+                         v
+                 Streamlit Dashboard
+                         |
+        +----------------+----------------+
+        |                |                |
+        v                v                v
+     Fraud            Model            SHAP
+   Screening         Analysis       Explainability
+        |                |                |
+        +----------------+----------------+
+                         |
+                         v
+                  Human Review Support
+```
+
+### Application Processing Pipeline
+
+```text
+Synthetic Demo / Uploaded CSV / Manual Input
+                       |
+                       v
+              Input Feature Validation
+                       |
+                       v
+                Selected ML Model
+                       |
+                       v
+                  Fraud Score
+                       |
+                       v
+               Threshold Comparison
+                       |
+              +--------+--------+
+              |                 |
+              v                 v
+           Review           Not flagged
+              |                 |
+              +--------+--------+
+                       |
+                       v
+              Priority Classification
+                       |
+                       v
+          Visualization and CSV Export
+```
+
+---
 
 ## Methodology
 
-The dataset is highly imbalanced, so accuracy alone is not a suitable measure of model performance. The project focuses on average precision, precision, recall, F1-score and ROC-AUC.
+The dataset is highly imbalanced, making classification accuracy alone an unsuitable measure of fraud detection performance.
 
-The main steps are:
+The project focuses on average precision, precision, recall, F1-score, ROC-AUC and classification cost.
 
-1. Load and clean the dataset.
-2. Remove duplicate transactions.
-3. Separate features and target labels.
-4. Split the dataset using stratified sampling.
-5. Train and compare machine learning models.
-6. Perform hyperparameter selection for the calibrated ensemble.
-7. Select models using validation performance.
-8. Determine the classification threshold using validation data.
-9. Evaluate the models on the test dataset.
-10. Save trained models and evaluation reports locally.
-11. Integrate the models into a Streamlit application.
-12. Validate application functionality through automated testing.
+The main implementation stages are:
 
-### System Architecture
-
-```text
-Credit Card Transaction Dataset
-              |
-              v
-      Data Preprocessing
-              |
-              v
-      Stratified Data Split
-              |
-              v
-      Model Training and Evaluation
-              |
-       +------+------+
-       |             |
-       v             v
-   V2 Baseline   V3 Calibrated
-    Ensemble       Ensemble
-       |             |
-       +------+------+
-              |
-              v
-       Model Serialization
-              |
-              v
-       Streamlit Dashboard
-              |
-       +------+------+
-       |      |      |
-       v      v      v
-   Fraud    Model   Explainable
- Screening Analysis     AI
-              |
-              v
-      Human Review Decision
-```
+1. Load the original dataset.
+2. Perform exploratory data analysis.
+3. Remove duplicate transactions.
+4. Separate input features and target labels.
+5. Perform stratified training, validation and test splitting.
+6. Train multiple classification algorithms.
+7. Apply relevant imbalance-handling techniques.
+8. Compare baseline model performance.
+9. Perform hyperparameter selection.
+10. Construct ensemble models.
+11. Apply probability calibration to V3.
+12. Select classification thresholds using validation data.
+13. Evaluate the models on the historical test dataset.
+14. Save trained model artifacts and evaluation reports.
+15. Integrate the models into a Streamlit dashboard.
+16. Implement explainability and cost analysis.
+17. Perform automated software testing.
+18. Configure continuous integration and cloud deployment.
 
 ### Dataset Split
 
-| Split | Percentage | Records |
+| Dataset | Percentage | Records |
 |---|---:|---:|
 | Training | 60% | 170,235 |
 | Validation | 20% | 56,745 |
 | Testing | 20% | 56,746 |
+| Total | 100% | 283,726 |
 
-Feature scaling and SMOTE are applied within the relevant training pipelines to prevent information leakage between training and evaluation datasets.
+Stratified sampling is used to preserve the minority-class distribution across the dataset splits.
 
-## Models
+Feature scaling and SMOTE are applied within the relevant training pipelines to reduce the risk of information leakage.
 
-### V2 — Baseline Model
+---
 
-The following algorithms were evaluated during baseline experimentation:
+## Machine Learning Models
 
-- Logistic Regression
-- Logistic Regression with SMOTE
-- Random Forest
-- XGBoost
-- LightGBM
-- Soft Voting Ensemble
+### V2 — Baseline Ensemble
 
-The soft-voting ensemble achieved the highest validation average precision and was selected as the baseline model.
+The baseline experimentation evaluates the following algorithms:
 
-### V3 — Calibrated Ensemble
+- Logistic Regression.
+- Logistic Regression with SMOTE.
+- Random Forest.
+- XGBoost.
+- LightGBM.
+- Soft Voting Ensemble.
 
-The second model was developed to improve the balance between fraud detection and false alerts.
+### Baseline Validation Results
 
-It combines Random Forest, XGBoost and LightGBM using weighted voting. Five-fold cross-validation is used for hyperparameter selection, and sigmoid calibration is applied to improve probability estimation.
+| Model | Validation Average Precision |
+|---|---:|
+| Soft Voting Ensemble | 0.8800 |
+| Random Forest | 0.8782 |
+| XGBoost | 0.8780 |
+| LightGBM | 0.8593 |
+| Logistic Regression with SMOTE | 0.7992 |
+| Logistic Regression | 0.7876 |
 
-The model also uses a validation-based classification threshold instead of relying on the default threshold of 0.5.
+The soft-voting ensemble achieved the highest validation average precision and was selected as the V2 baseline model.
+
+### Soft Voting
+
+Soft voting combines the predicted class probabilities of individual classifiers.
+
+```text
+Final Score = Average of Individual Model Probabilities
+```
+
+The final screening decision is obtained by comparing the ensemble score with the validation-selected classification threshold.
+
+### V3 — Calibrated Weighted Ensemble
+
+The V3 model was developed to improve the balance between fraud detection and unnecessary alerts.
+
+It combines:
+
+- Random Forest.
+- XGBoost.
+- LightGBM.
+
+The main improvements include:
+
+- Five-fold cross-validation.
+- Hyperparameter selection.
+- Weighted probability voting.
+- Sigmoid probability calibration.
+- Validation-based threshold selection.
+- Improved precision.
+- Reduced false-positive alerts.
+
+### Selected Hyperparameters
+
+| Model | Selected Hyperparameters |
+|---|---|
+| Random Forest | n_estimators=120, max_depth=16, min_samples_leaf=2 |
+| XGBoost | n_estimators=120, max_depth=4, learning_rate=0.1 |
+| LightGBM | n_estimators=120, num_leaves=31, learning_rate=0.1 |
+
+### Weighted Voting
+
+```text
+                  w1P1 + w2P2 + w3P3
+Ensemble Score = ---------------------
+                       w1 + w2 + w3
+```
+
+Where:
+
+- P1, P2 and P3 are individual classifier probability estimates.
+- w1, w2 and w3 are the corresponding model weights.
+
+### Probability Calibration
+
+Sigmoid calibration is applied in V3 to improve the relationship between predicted scores and observed class frequencies.
+
+Calibration does not guarantee reliable probability estimates under unseen or changing real-world transaction distributions.
+
+---
 
 ## Model Performance
 
-Both models were evaluated on the same historical test dataset containing 56,746 transactions.
+Both models were evaluated using the same historical test dataset containing 56,746 transactions.
 
-| Metric | V2 Baseline | V3 Calibrated |
+### Performance Comparison
+
+| Evaluation Metric | V2 Baseline | V3 Calibrated |
 |---|---:|---:|
-| Average Precision | 81.67% | 81.15% |
-| ROC-AUC | 97.03% | 96.39% |
-| Precision | 75.25% | 89.02% |
-| Recall | 80.00% | 76.84% |
-| F1-score | 77.55% | 82.49% |
+| Average Precision | **81.67%** | 81.15% |
+| ROC-AUC | **97.03%** | 96.39% |
+| Precision | 75.25% | **89.02%** |
+| Recall | **80.00%** | 76.84% |
+| F1-score | 77.55% | **82.49%** |
 | Classification Threshold | 0.238002 | 0.084112 |
-| Brier Score | — | 0.000496 |
+| Brier Score | Not reported | 0.000496 |
 
-### Confusion Matrix Results
+### Confusion Matrix
 
-| Classification | V2 | V3 |
+| Classification | V2 Baseline | V3 Calibrated |
 |---|---:|---:|
 | True Negatives | 56,626 | 56,642 |
 | False Positives | 25 | 9 |
 | False Negatives | 19 | 22 |
 | True Positives | 76 | 73 |
 
-The V3 model improved precision and F1-score while reducing false positives from 25 to 9, a reduction of 64%.
+### V2 Confusion Matrix
 
-However, V2 achieved better recall, average precision and ROC-AUC. This shows that the preferred model depends on the importance of missed fraud cases compared with unnecessary transaction reviews.
+```text
+                 Predicted
+                Normal  Fraud
 
-Since both models were evaluated on the same previously examined test split, these results should be treated as a descriptive comparison rather than independent external validation.
+Actual Normal   56626     25
+Actual Fraud       19     76
+```
+
+### V3 Confusion Matrix
+
+```text
+                 Predicted
+                Normal  Fraud
+
+Actual Normal   56642      9
+Actual Fraud       22     73
+```
 
 ### Key Findings
 
-- V3 achieved a precision of 89.02%.
-- V3 improved the F1-score from 77.55% to 82.49%.
-- V3 reduced false positives by 64%.
-- V2 detected more fraudulent transactions on the historical test split.
-- Model selection depends on the operational cost of false positives and false negatives.
-- Probability calibration does not guarantee reliable predictions on unseen real-world transaction distributions.
+- V3 improved precision from 75.25% to 89.02%.
+- V3 improved F1-score from 77.55% to 82.49%.
+- V3 reduced false positives from 25 to 9.
+- False-positive alerts were reduced by 64%.
+- V2 achieved higher recall, average precision and ROC-AUC.
+- V2 detected three additional fraudulent transactions on the historical test split.
+- Model selection depends on the relative importance of false positives and false negatives.
 
-## Application
+Neither model is universally superior. V3 is preferable when reducing unnecessary alerts is important, while V2 offers higher recall at its saved threshold.
 
-The Streamlit dashboard consists of seven sections.
+Both models were evaluated on the same previously examined test split. Therefore, the comparison is descriptive and does not represent independent external validation.
 
-### Overview
+### Precision-Recall Curves
 
-Displays the selected model, evaluation metrics and saved classification threshold.
+| V2 Baseline | V3 Calibrated |
+|---|---|
+| ![V2 PR Curve](reports/pr_curve.png) | ![V3 PR Curve](reports_v3/pr_curve.png) |
 
-### Screen Transactions
+### ROC Curves
 
-Supports CSV uploads, demonstration data and manual transaction entry.
+| V2 Baseline | V3 Calibrated |
+|---|---|
+| ![V2 ROC Curve](reports/roc_curve.png) | ![V3 ROC Curve](reports_v3/roc_curve.png) |
 
-Users can adjust the classification threshold, filter predictions and download screening results.
+---
 
-The application assigns transactions one of two screening decisions:
+## Evaluation Metrics
 
-- Review
-- Not flagged
-
-Transactions are also assigned relative priority levels of High, Elevated or Low based on the selected threshold.
-
-These decisions support human review and do not establish whether a transaction is genuinely fraudulent.
-
-### Model Comparison
-
-Compares V2 and V3 using evaluation metrics, confusion matrices, precision-recall curves and ROC curves.
-
-### Cost Analysis
-
-Allows users to assign different costs to false positives and false negatives.
-
-The total classification cost is calculated as:
+### Precision
 
 ```text
-Total Cost = (False Positives × FP Cost)
-           + (False Negatives × FN Cost)
+Precision = TP / (TP + FP)
 ```
 
-For example, when a false positive costs 1 unit and a false negative costs 10 units:
+Precision measures the proportion of flagged transactions that are actually fraudulent.
 
-| Model | Total Cost |
+### Recall
+
+```text
+Recall = TP / (TP + FN)
+```
+
+Recall measures the proportion of actual fraudulent transactions successfully detected.
+
+### F1-score
+
+```text
+F1 = 2 × (Precision × Recall) / (Precision + Recall)
+```
+
+F1-score provides a balance between precision and recall.
+
+### Average Precision
+
+Average precision summarizes precision-recall performance across different classification thresholds.
+
+It is particularly useful for evaluating highly imbalanced classification problems.
+
+### ROC-AUC
+
+ROC-AUC measures the ability of a classifier to distinguish between positive and negative classes across classification thresholds.
+
+### Brier Score
+
+```text
+Brier Score = (1/N) × Σ(Predicted Probability - Actual Label)²
+```
+
+The Brier score measures the squared error of probability predictions.
+
+A lower Brier score indicates lower probability prediction error, although it should be interpreted in the context of class imbalance.
+
+---
+
+## Threshold Optimization
+
+Traditional binary classifiers commonly use a default classification threshold of 0.5.
+
+However, this threshold may not be suitable for highly imbalanced fraud detection problems.
+
+FraudGuard AI uses thresholds selected using validation data.
+
+| Model | Saved Threshold |
 |---|---:|
-| V2 | 215 |
-| V3 | 229 |
+| V2 Baseline | 0.238002 |
+| V3 Calibrated | 0.084112 |
 
-The break-even false-negative to false-positive cost ratio is approximately 5.33 at the saved model thresholds.
+The screening decision is determined as follows:
 
-These are illustrative costs rather than actual financial losses. The cost analysis does not automatically re-optimize the classification threshold.
+```text
+If Fraud Score >= Threshold:
+    Review
 
-### Explainability
+Otherwise:
+    Not flagged
+```
 
-Uses permutation importance to understand the global feature importance of the V3 model and approximate SHAP explanations to examine individual predictions.
+Users can also adjust the threshold through the interactive dashboard.
 
-Since most dataset features are anonymized PCA components, their original financial meanings are unavailable.
+### Priority Classification
 
-### Data Analytics
+| Condition | Priority |
+|---|---|
+| Score ≥ Threshold | High |
+| Threshold / 2 ≤ Score < Threshold | Elevated |
+| Score < Threshold / 2 | Low |
 
-Displays dataset statistics, class distribution, duplicate records and feature summaries.
+These priority levels are relative screening categories rather than independently validated financial risk classifications.
 
-### About
+---
 
-Provides information about the application, methodology and limitations.
+## Cost-Sensitive Analysis
+
+Fraud detection involves different consequences for false-positive and false-negative classifications.
+
+A false positive may result in unnecessary transaction review, while a false negative may allow a fraudulent transaction to remain undetected.
+
+FraudGuard AI allows users to analyze these trade-offs by assigning different classification costs.
+
+### Cost Function
+
+```text
+Total Cost = (FP × FP Cost) + (FN × FN Cost)
+```
+
+### Example 1
+
+Assume:
+
+- False-positive cost = 1 unit.
+- False-negative cost = 10 units.
+
+| Model | Calculation | Total Cost |
+|---|---|---:|
+| V2 | (25 × 1) + (19 × 10) | 215 |
+| V3 | (9 × 1) + (22 × 10) | 229 |
+
+### Example 2
+
+Assume:
+
+- False-positive cost = 2 units.
+- False-negative cost = 5 units.
+
+| Model | Calculation | Total Cost |
+|---|---|---:|
+| V2 | (25 × 2) + (19 × 5) | 145 |
+| V3 | (9 × 2) + (22 × 5) | 128 |
+
+### Break-Even Cost Ratio
+
+```text
+25 × FP Cost + 19 × FN Cost
+=
+9 × FP Cost + 22 × FN Cost
+
+16 × FP Cost = 3 × FN Cost
+
+FN Cost / FP Cost = 16 / 3
+
+Break-Even Ratio ≈ 5.33
+```
+
+At the saved classification thresholds:
+
+- V3 has a lower illustrative cost when the FN-to-FP cost ratio is below 5.33.
+- V2 has a lower illustrative cost when the ratio is above 5.33.
+
+These costs are illustrative and do not represent actual banking losses.
+
+The application does not automatically re-optimize classification thresholds when cost values change.
+
+---
+
+## Explainable Artificial Intelligence
+
+FraudGuard AI integrates two explainability techniques to improve understanding of model behavior.
+
+### Global Permutation Importance
+
+Permutation importance evaluates how model performance changes when individual feature values are randomly shuffled.
+
+The dashboard displays global permutation importance calculated for the V3 model using a validation subset.
+
+This helps identify features that contribute to model performance.
+
+Global permutation importance is not the same as global SHAP importance.
+
+### Local SHAP Explainability
+
+SHAP stands for SHapley Additive exPlanations.
+
+It provides feature-level contributions for individual model predictions.
+
+FraudGuard AI uses approximate permutation SHAP to explain the fraud score generated for a selected transaction.
+
+```text
+Predicted Score = Expected Score + Sum of SHAP Contributions
+```
+
+The waterfall chart displays:
+
+- Expected model output.
+- Individual feature contributions.
+- Features that increase the predicted fraud score.
+- Features that decrease the predicted fraud score.
+- Final predicted fraud score.
+
+Both V2 and V3 support local SHAP explanations.
+
+### Synthetic SHAP Reference Dataset
+
+The application includes an independently generated synthetic reference dataset.
+
+| Property | Value |
+|---|---|
+| File | reports_v3/synthetic_shap_reference.csv |
+| Number of transactions | 100 |
+| Number of features | 30 |
+| Random seed | 123 |
+| Original customer records | None |
+| Background rows used per explanation | Up to 15 |
+| Explanation algorithm | Permutation SHAP |
+
+Users can generate SHAP explanations without uploading a reference dataset.
+
+The application also supports uploading a custom reference CSV.
+
+### Explainability Limitations
+
+The synthetic reference dataset is not a statistically validated representation of real banking transactions.
+
+SHAP explanations depend on the selected reference distribution and should not be interpreted as causal relationships or proof of fraud.
+
+The original financial meanings of the PCA-transformed features are unavailable.
+
+---
+
+## Synthetic Demonstration Dataset
+
+FraudGuard AI includes a synthetic dataset that allows visitors to explore the application without downloading or uploading the original training dataset.
+
+### Dataset Properties
+
+| Property | Value |
+|---|---|
+| File | synthetic_demo.csv |
+| Number of transactions | 100 |
+| Number of features | 30 |
+| Random seed | 42 |
+| Artificial anomaly patterns | Included |
+| Original customer records | None |
+| Ground-truth fraud labels | Not provided |
+
+The synthetic data generator creates:
+
+- Numerical PCA-like features.
+- Artificial transaction times.
+- Positive transaction amounts.
+- Selected artificial anomaly patterns.
+
+### Demonstration Results
+
+At the saved model thresholds, local demonstration testing produced the following screening results:
+
+| Model | Transactions | Review | Not flagged |
+|---|---:|---:|---:|
+| V2 Baseline | 100 | 10 | 90 |
+| V3 Calibrated | 100 | 5 | 95 |
+
+These results demonstrate application functionality.
+
+They must not be interpreted as model accuracy, precision, recall or real-world fraud detection performance because the synthetic dataset does not contain validated fraud labels.
+
+---
+
+## Application Dashboard
+
+The Streamlit application contains seven interactive sections.
+
+### 1. Overview
+
+Displays:
+
+- Active machine learning model.
+- Average precision.
+- ROC-AUC.
+- Precision.
+- Recall.
+- F1-score.
+- Saved classification threshold.
+- Model-related limitations.
+
+### 2. Screen Transactions
+
+Supports three input methods:
+
+- Synthetic Demo.
+- Upload CSV.
+- Single transaction.
+
+Users can:
+
+- Download a CSV template.
+- Adjust the review threshold.
+- Screen multiple transactions.
+- Enter individual transaction features.
+- View transaction-level fraud scores.
+- View review and not flagged counts.
+- Analyze fraud score distributions.
+- Filter transactions by screening decision.
+- Search transaction identifiers.
+- Export prediction results.
+
+The exported prediction CSV contains:
+
+| Column | Description |
+|---|---|
+| transaction_id | Sequential transaction identifier |
+| fraud_score | Predicted model score |
+| decision | Review or Not flagged |
+| priority | High, Elevated or Low |
+
+### 3. Model Comparison
+
+Displays:
+
+- V2 and V3 evaluation metrics.
+- Historical confusion matrices.
+- Normalized confusion matrices.
+- Precision-recall curves.
+- ROC curves.
+- Validation performance.
+- Cross-validation results where available.
+
+### 4. Cost Analysis
+
+Provides:
+
+- Adjustable false-positive cost.
+- Adjustable false-negative cost.
+- Total classification cost comparison.
+- Cost sensitivity visualization.
+- Break-even cost ratio.
+
+### 5. Explainability
+
+Provides:
+
+- Global permutation feature importance.
+- Local SHAP explanations.
+- Transaction selection.
+- Automatic synthetic reference loading.
+- Optional reference CSV upload.
+- Interactive SHAP waterfall chart generation.
+
+### 6. Data Analytics
+
+Displays:
+
+- Original dataset size.
+- Duplicate records removed.
+- Training fraud percentage.
+- Class distribution.
+- Feature summary statistics.
+
+![Class Distribution](reports_v3/class_distribution.png)
+
+### 7. About
+
+Provides information about the application, methodology, intended usage and limitations.
+
+---
 
 ## Project Structure
 
@@ -261,7 +807,11 @@ fraudguard-ai/
 │   └── .gitkeep
 │
 ├── models/
-│   └── .gitkeep
+│   ├── .gitkeep
+│   └── fraud.joblib
+│
+├── models_v3/
+│   └── fraud.joblib
 │
 ├── reports/
 │   ├── .gitkeep
@@ -280,7 +830,8 @@ fraudguard-ai/
 │   ├── eda.json
 │   ├── feature_summary.csv
 │   ├── pr_curve.png
-│   └── roc_curve.png
+│   ├── roc_curve.png
+│   └── synthetic_shap_reference.csv
 │
 ├── tests/
 │   ├── test_fraud_core.py
@@ -294,8 +845,11 @@ fraudguard-ai/
 ├── train_v3.py
 ├── fraud_core.py
 ├── logger_config.py
+├── generate_demo.py
+├── generate_shap_reference.py
 ├── generate_roc.py
 ├── sample.py
+├── synthetic_demo.csv
 ├── model_checksums.sha256
 ├── requirements.txt
 ├── DATA_LICENSE.md
@@ -303,49 +857,77 @@ fraudguard-ai/
 └── README.md
 ```
 
+### Important Source Files
+
+| File | Description |
+|---|---|
+| app.py | Original baseline Streamlit application |
+| app_v4.py | Main interactive dashboard |
+| train.py | V2 model training and evaluation |
+| train_v3.py | V3 ensemble training and calibration |
+| fraud_core.py | Input validation, screening decisions and cost calculations |
+| logger_config.py | Centralized application logging |
+| generate_demo.py | Synthetic demonstration dataset generation |
+| generate_shap_reference.py | Synthetic SHAP reference generation |
+| generate_roc.py | V2 ROC curve generation |
+| sample.py | Original dataset-based local sampling utility |
+| model_checksums.sha256 | Model integrity verification |
+| requirements.txt | Python dependency versions |
+| ci.yml | Automated GitHub Actions workflow |
+
+---
+
 ## Model and Data Availability
 
-This repository contains the application source code, training scripts, automated tests, evaluation reports and continuous integration configuration.
+The repository includes:
 
-The following files are generated or obtained locally and are not distributed with this repository:
+- Application source code.
+- Model training scripts.
+- Trained V2 and V3 model artifacts.
+- Historical evaluation reports.
+- Synthetic demonstration transactions.
+- Synthetic SHAP reference transactions.
+- Automated tests.
+- Continuous integration configuration.
+- Model integrity checksums.
+
+The following original dataset-related files are not distributed:
 
 | File | Purpose |
 |---|---|
-| `data/creditcard.csv` | Original training dataset |
-| `models/fraud.joblib` | Trained V2 ensemble |
-| `models_v3/fraud.joblib` | Trained V3 calibrated ensemble |
-| `sample_transactions.csv` | Demonstration transactions |
-| `reports_v3/shap_reference.csv` | Reference data for SHAP explanations |
+| data/creditcard.csv | Original training dataset |
+| sample_transactions.csv | Original dataset-derived demonstration transactions |
+| reports_v3/shap_reference.csv | Original dataset-derived SHAP reference |
 
-These files are excluded from version control as a precaution regarding dataset and artifact redistribution.
+The included trained models and synthetic datasets allow the main application to run without downloading the original training dataset or retraining the models.
 
-Users must obtain the original dataset and generate the required artifacts locally before running the complete application.
+The original dataset is required only when reproducing the training experiments or using the original sampling utility.
 
-The included evaluation reports describe the original local experiments. Results from newly trained models may differ depending on the execution environment and library versions.
+---
 
-## Installation
+## Installation and Setup
 
-### 1. Prerequisites
+### Prerequisites
 
-- Python 3.11
-- Git
-- Internet connection for downloading dependencies and the dataset
-- Sufficient memory and storage for model training
+- Python 3.11.
+- Git.
+- Internet connection for installing dependencies.
+- Sufficient memory and storage for optional model training.
 
-### 2. Clone the Repository
+### Step 1 — Clone the Repository
 
 ```bash
 git clone https://github.com/Sai7112/fraudguard-ai.git
 cd fraudguard-ai
 ```
 
-### 3. Create a Virtual Environment
+### Step 2 — Create a Virtual Environment
 
 ```bash
 python -m venv .venv
 ```
 
-Activate the virtual environment.
+### Step 3 — Activate the Virtual Environment
 
 Windows PowerShell:
 
@@ -365,125 +947,184 @@ Linux or macOS:
 source .venv/bin/activate
 ```
 
-### 4. Install Dependencies
+### Step 4 — Install Dependencies
 
 ```bash
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-Verify dependency compatibility:
+### Step 5 — Verify Dependencies
 
 ```bash
 python -m pip check
 ```
 
-### 5. Download the Dataset
+### Step 6 — Run the Application
 
-Download the Credit Card Fraud Detection dataset from Kaggle:
+```bash
+python -m streamlit run app_v4.py
+```
+
+Open the local address displayed in the terminal.
+
+```text
+http://localhost:8501
+```
+
+No model retraining is required to run the main application using the included artifacts.
+
+---
+
+## Cloud Deployment
+
+FraudGuard AI is deployed using Streamlit Community Cloud.
+
+### Deployment Configuration
+
+| Parameter | Configuration |
+|---|---|
+| Hosting Platform | Streamlit Community Cloud |
+| Repository | Sai7112/fraudguard-ai |
+| Branch | main |
+| Main Application File | app_v4.py |
+| Development Python Version | 3.11 |
+| Dependency Configuration | requirements.txt |
+
+### Live Application
+
+https://fraudguard-ai-skr.streamlit.app
+
+The application is designed to load the included model artifacts, evaluation reports, synthetic demonstration dataset and synthetic SHAP reference dataset directly from the repository.
+
+The original training dataset is not required for cloud inference.
+
+---
+
+## Reproducing Model Training
+
+Model training is optional because trained model artifacts are already included.
+
+To reproduce the training experiments, download the original Credit Card Fraud Detection dataset from Kaggle.
 
 https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud
 
-Extract the dataset and place `creditcard.csv` inside the `data` directory.
+Extract the dataset and place the CSV file in the following location:
 
 ```text
 data/
 └── creditcard.csv
 ```
 
-## Model Training
-
-### Train the V2 Baseline Model
+### Train V2 Baseline Model
 
 ```bash
 python train.py --data data/creditcard.csv
 ```
 
-### Train the V3 Calibrated Ensemble
+### Train V3 Calibrated Ensemble
 
 ```bash
 python train_v3.py --data data/creditcard.csv
 ```
 
-The training scripts generate the model artifacts and corresponding evaluation reports locally.
+Refer to the training scripts for available arguments and configuration options.
 
-### Generate Demonstration Transactions
+### Generate Synthetic Demonstration Data
 
 ```bash
-python sample.py
+python generate_demo.py
 ```
 
-This generates a demonstration CSV containing 100 anonymized transactions.
+Generated file:
 
-The demonstration data is intended to showcase application functionality and should not be used as an independent test dataset because it may overlap with training data.
+```text
+synthetic_demo.csv
+```
 
-### Generate the V2 ROC Curve
+### Generate Synthetic SHAP Reference Data
+
+```bash
+python generate_shap_reference.py
+```
+
+Generated file:
+
+```text
+reports_v3/synthetic_shap_reference.csv
+```
+
+### Generate V2 ROC Curve
 
 ```bash
 python generate_roc.py
 ```
 
-Run this script after training the V2 model.
+The ROC generation utility requires the relevant trained model and evaluation data.
 
-## Running the Application
+Retraining may produce different numerical results and model checksums depending on the execution environment.
 
-After generating the required model artifacts, launch the Streamlit dashboard:
+---
 
-```bash
-python -m streamlit run app_v4.py
-```
+## Automated Testing
 
-Open the local address displayed in the terminal, typically:
+FraudGuard AI includes automated tests covering core functionality, trained model integration, threshold optimization and Streamlit application behavior.
 
-```text
-http://localhost:8501
-```
+### Testing Summary
 
-The application supports both the V2 baseline and V3 calibrated ensemble models.
+| Test Category | Number of Tests | Status |
+|---|---:|---|
+| Core functionality | 34 | Passed |
+| Model integration | 24 | Passed |
+| Streamlit application | 24 | Passed |
+| Threshold optimization | 1 | Passed |
+| Total | **83** | **Passed** |
 
-The original basic application can also be launched using:
-
-```bash
-python -m streamlit run app.py
-```
-
-## Testing
-
-The project includes automated tests for core functionality, model integration and Streamlit application behavior.
-
-### Core and Threshold Testing
+### Core Functionality Testing
 
 The core tests verify:
 
-- Input feature validation.
-- Missing and duplicate column handling.
+- DataFrame input validation.
+- Required feature validation.
+- Missing column handling.
+- Duplicate column handling.
 - Invalid numerical input handling.
-- Invalid DataFrame input handling.
-- Classification threshold boundaries.
-- Fraud screening decisions.
-- Priority assignment.
+- Empty input handling.
+- Infinite and missing values.
+- Invalid classification thresholds.
+- Threshold boundary conditions.
+- Fraud score validation.
+- Screening decisions.
+- Priority classification.
 - Confusion matrix validation.
-- Classification cost calculation.
+- Cost calculation.
 
 Run the core tests:
 
 ```bash
-python -m pytest tests/test_fraud_core.py tests/test_threshold.py -v
+python -m pytest tests/test_fraud_core.py -v
 ```
 
 ### Model Integration Testing
 
-The integration tests verify:
+The integration tests verify both V2 and V3 models.
+
+The tests cover:
 
 - Model artifact loading.
 - Model bundle structure.
+- Prediction method availability.
+- Saved classification thresholds.
 - Feature compatibility.
-- Prediction output dimensions.
+- Input preparation.
+- Batch prediction dimensions.
 - Fraud score ranges.
+- Finite predictions.
 - Prediction consistency.
-- End-to-end transaction screening.
+- Single transaction prediction.
+- End-to-end screening.
 
-Run the integration tests after generating the required local artifacts:
+Run the integration tests:
 
 ```bash
 python -m pytest tests/test_model_integration.py -v
@@ -494,16 +1135,24 @@ python -m pytest tests/test_model_integration.py -v
 The application tests verify:
 
 - Dashboard initialization.
-- Navigation between application sections.
-- Model selection.
-- Evaluation metric display.
-- Demonstration transaction screening.
-- Decision filtering.
-- Threshold adjustment.
+- V2 and V3 model selection.
+- Historical evaluation metric display.
+- Navigation across all seven pages.
+- Synthetic transaction screening.
+- Direct model prediction comparison.
+- Transaction identifier uniqueness.
+- Screening decision consistency.
+- Priority classification.
+- Review filtering.
+- Not flagged filtering.
+- Transaction search.
+- Minimum and maximum thresholds.
 - Single transaction screening.
+- Model comparison.
 - Cost analysis.
-- Explainability section availability.
+- Explainability page availability.
 - Dataset analytics.
+- About page.
 
 Run the application tests:
 
@@ -511,9 +1160,13 @@ Run the application tests:
 python -m pytest tests/test_streamlit_app.py -v
 ```
 
-### Complete Test Suite
+### Threshold Testing
 
-After generating the required model and demonstration artifacts, run:
+```bash
+python -m pytest tests/test_threshold.py -v
+```
+
+### Run the Complete Test Suite
 
 ```bash
 python -m pytest tests/ -v
@@ -521,137 +1174,283 @@ python -m pytest tests/ -v
 
 ### Code Coverage
 
-Run core tests with statement and branch coverage:
-
 ```bash
-python -m pytest tests/test_fraud_core.py tests/test_threshold.py --cov=fraud_core --cov-branch --cov-report=term-missing --cov-fail-under=98
+python -m pytest tests/ -v --cov=fraud_core --cov-branch --cov-report=term-missing
 ```
 
-Generate an HTML coverage report:
+### Latest Verified Local Results
+
+| Parameter | Result |
+|---|---:|
+| Total tests | 83 |
+| Passed tests | 83 |
+| Failed tests | 0 |
+| Errors | 0 |
+| Core statements | 57 |
+| Statements covered | 57 |
+| Missing statements | 0 |
+| Core branches | 34 |
+| Branches covered | 34 |
+| Statement coverage | 100% |
+| Branch coverage | 100% |
+| Latest local execution time | 43.85 seconds |
+
+### Generate HTML Coverage Report
 
 ```bash
-python -m pytest tests/test_fraud_core.py tests/test_threshold.py --cov=fraud_core --cov-branch --cov-report=html
+python -m pytest tests/ --cov=fraud_core --cov-branch --cov-report=html
 ```
 
-The HTML coverage report is generated in:
+Open:
 
 ```text
 htmlcov/index.html
 ```
 
-### Testing Achievements
+The reported 100% coverage applies specifically to `fraud_core.py`, not the entire project.
 
-| Parameter | Result |
-|---|---|
-| Previously verified complete local test suite | 83 passed |
-| Previously verified core module coverage | 100% |
-| Core and threshold tests configured for CI | 35 |
-| Minimum CI coverage requirement | 98% |
-| Testing framework | Pytest |
-| Coverage measurement | Statement and branch coverage |
-| Fresh Windows virtual environment verification | Completed |
+SHAP waterfall generation has also been manually verified locally for both model versions. The automated explainability page test checks page availability rather than executing the full SHAP computation.
 
-The complete local test suite requires trained models and demonstration transaction data.
+Automated software testing verifies application functionality and does not establish real-world model accuracy.
 
-The repository CI workflow runs the core and threshold tests without requiring those excluded artifacts.
-
-The reported 100% coverage applies to `fraud_core.py`, not the entire project.
+---
 
 ## Continuous Integration
 
-The project includes a GitHub Actions workflow configured to perform automated quality checks.
+FraudGuard AI uses GitHub Actions to automate software quality checks.
 
-The workflow performs the following operations:
+The workflow runs automatically when changes are pushed to the main branch or when pull requests target the main branch.
 
-1. Checks out the repository.
-2. Configures Python 3.11.
-3. Installs system and Python dependencies.
-4. Checks dependency compatibility.
-5. Verifies Python syntax.
-6. Executes core and threshold tests.
-7. Measures statement and branch coverage.
-8. Enforces a minimum coverage requirement of 98%.
-9. Generates and uploads testing reports.
+Manual workflow execution is also supported.
 
-The workflow configuration is available in:
+### CI Pipeline
+
+```text
+GitHub Push / Pull Request
+             |
+             v
+      Repository Checkout
+             |
+             v
+       Python 3.11 Setup
+             |
+             v
+      Install Dependencies
+             |
+             v
+      Dependency Validation
+             |
+             v
+      Required File Checks
+             |
+             v
+    SHA-256 Model Verification
+             |
+             v
+       Python Syntax Check
+             |
+             v
+     Complete Automated Tests
+             |
+             v
+      Core Coverage Analysis
+             |
+             v
+       Upload Test Reports
+```
+
+### CI Configuration
+
+| Parameter | Configuration |
+|---|---|
+| Runner | Ubuntu Latest |
+| Python Version | 3.11 |
+| Repository Checkout | actions/checkout@v6 |
+| Testing Framework | Pytest |
+| Configured Automated Tests | 83 |
+| Minimum Core Coverage | 98% |
+| Statement Coverage | Enabled |
+| Branch Coverage | Enabled |
+| Model Integrity Verification | Enabled |
+| Test Report Upload | Enabled |
+| Latest Full Workflow Status | Passed |
+
+### Generated CI Artifacts
+
+- XML coverage report.
+- HTML coverage report.
+- JUnit test results.
+
+Workflow configuration:
 
 ```text
 .github/workflows/ci.yml
 ```
 
-Local testing has been completed. Remote GitHub Actions execution must be verified after publication.
+GitHub Actions:
+
+https://github.com/Sai7112/fraudguard-ai/actions
+
+---
 
 ## Application Logging
 
-FraudGuard AI uses Python's logging module to record application events.
+FraudGuard AI implements centralized logging using Python's built-in logging module.
 
 The logging system records:
 
 - Model loading events.
+- Successful model loading.
+- Model loading failures.
 - Successful screening operations.
+- Active model version.
 - Number of screened transactions.
-- Model inference time.
+- Model inference execution time.
 - Screening errors and exception types.
 
-A rotating file handler limits the size of individual log files and maintains backup logs.
+### Example Log Output
 
-Logs are generated locally in:
+```text
+INFO | fraudguard | Loading model from models
+
+INFO | fraudguard | Model loaded successfully
+
+INFO | fraudguard | Screening completed |
+Model=V2 Baseline |
+Transactions=100 |
+Inference=0.0400s
+```
+
+The values above are illustrative log entries.
+
+### Log Rotation
+
+| Parameter | Configuration |
+|---|---|
+| Logging Level | INFO |
+| Maximum Log File Size | 1 MB |
+| Backup Files | 3 |
+| File Encoding | UTF-8 |
+| Console Logging | Enabled |
+| File Logging | Enabled when available |
+
+Log file location:
 
 ```text
 logs/fraudguard.log
 ```
 
-The logging system avoids recording individual transaction feature values.
+Individual transaction feature values are not recorded by the screening logger.
 
-Log files are excluded from version control.
+Generated log files are excluded from version control.
 
-## Model Integrity
+The logging system supports application debugging and basic operational visibility but is not a complete production monitoring solution.
 
-SHA-256 checksums were generated for the original locally trained model artifacts to verify file integrity.
+---
 
-The recorded checksums are available in:
+## Model Integrity Verification
+
+SHA-256 checksums are used to verify the integrity of the distributed model artifacts.
+
+The checksum configuration is stored in:
 
 ```text
 model_checksums.sha256
 ```
 
-These checksums correspond to the original model files and are retained for historical reference.
+### Verify Models on Windows
 
-Newly trained model artifacts may have different checksums and should be verified using newly generated hashes.
+```powershell
+Get-FileHash .\models\fraud.joblib -Algorithm SHA256
 
-Only trusted Joblib model artifacts should be loaded because serialized Python objects can execute code during deserialization.
+Get-FileHash .\models_v3\fraud.joblib -Algorithm SHA256
+```
+
+Compare the generated hashes with the values recorded in `model_checksums.sha256`.
+
+### Verify Models on Linux
+
+```bash
+sha256sum --check model_checksums.sha256
+```
+
+The GitHub Actions workflow automatically verifies the model checksums before running the test suite.
+
+Newly trained models may produce different checksums and require updated integrity records.
+
+Only trusted Joblib artifacts should be loaded because serialized Python objects can execute code during deserialization.
+
+---
 
 ## Reproducibility
 
-The project includes several measures to improve reproducibility:
+The project incorporates several measures to improve reproducibility:
 
 - Fixed random seeds where applicable.
 - Stratified dataset splitting.
-- Separate training, validation and testing datasets.
-- Explicit dependency versions.
+- Separate training, validation and test datasets.
+- Explicit Python dependency versions.
+- Documented model training procedures.
 - Saved evaluation reports.
-- Automated testing.
-- Historical model integrity checksums.
-- Documented training and installation procedures.
+- Reproducible synthetic data generation.
+- Model integrity checksums.
+- Automated software testing.
+- Git-based version control.
+- GitHub Actions continuous integration.
 
-The complete local project was also tested in a newly created Windows virtual environment to verify dependency installation and application compatibility.
+An earlier complete local project version was also verified in a newly created Windows virtual environment.
 
 Exact numerical reproducibility across different operating systems, hardware and library environments is not guaranteed.
+
+---
+
+## Engineering Highlights
+
+FraudGuard AI demonstrates the integration of machine learning experimentation with software engineering practices.
+
+The project includes:
+
+- End-to-end machine learning development.
+- Imbalanced classification.
+- Ensemble model comparison.
+- Probability calibration.
+- Validation-based threshold selection.
+- Explainable artificial intelligence.
+- Cost-sensitive decision analysis.
+- Modular core application logic.
+- Defensive input validation.
+- Automated unit and integration testing.
+- Automated application testing.
+- Statement and branch coverage measurement.
+- Centralized logging.
+- Model artifact integrity verification.
+- Continuous integration.
+- Interactive cloud deployment.
+- Technical documentation.
+
+---
 
 ## Limitations
 
 - The dataset contains historical transactions collected in 2013.
 - The dataset is highly imbalanced.
 - Most input features are anonymized PCA components.
-- The models have not been validated using independent external banking datasets.
+- The models have not been independently validated using external banking datasets.
 - Both model versions were evaluated on the same previously examined test split.
 - Probability calibration may not generalize to changing transaction distributions.
-- SHAP explanations are approximate and depend on the selected reference data.
-- Demonstration transactions may overlap with model training data.
-- The application does not include real-time banking integration or production monitoring.
-- The cost analysis uses illustrative values rather than actual financial losses.
-- Trained model artifacts and dataset-derived transaction files are not distributed with this repository.
-- The project is intended for educational, research and portfolio purposes rather than production fraud prevention.
+- Synthetic demonstration transactions do not contain validated fraud labels.
+- Synthetic data does not establish real-world model accuracy.
+- The synthetic SHAP reference is not representative of actual banking transactions.
+- SHAP explanations are approximate and reference-dependent.
+- Feature importance does not establish causality.
+- Priority levels are relative to the selected threshold.
+- Cost analysis uses illustrative values rather than actual financial losses.
+- The application does not automatically optimize thresholds for changing costs.
+- The application does not include real-time banking integration.
+- Production-grade authentication, monitoring and security controls are not implemented.
+- The project is intended for educational, research and portfolio purposes.
+
+---
 
 ## Future Improvements
 
@@ -660,32 +1459,51 @@ Potential future improvements include:
 - Independent external dataset validation.
 - Temporal validation using more recent transactions.
 - Automated cost-sensitive threshold optimization.
-- Data drift and concept drift detection.
-- Real-time transaction screening through an API.
+- Data drift detection.
+- Concept drift detection.
+- Real-time transaction screening.
 - FastAPI-based model serving.
 - Docker-based deployment.
-- Model versioning and experiment tracking.
+- MLflow experiment tracking.
+- Model registry integration.
+- Automated model retraining.
 - Production-oriented monitoring and alerting.
-- Secure authentication and role-based access.
-- Evaluation of additional probability calibration techniques.
+- Secure authentication.
+- Role-based access control.
+- Database integration.
+- Additional probability calibration methods.
+- Evaluation of representative SHAP reference distributions.
+- Large-scale transaction processing.
+
+These improvements represent possible future extensions rather than functionality currently implemented.
+
+---
 
 ## Dataset Attribution and Licensing
 
-The dataset is provided by the Machine Learning Group at Université Libre de Bruxelles (ULB) in collaboration with Worldline.
+The original Credit Card Fraud Detection dataset is provided by the Machine Learning Group at Université Libre de Bruxelles (ULB) in collaboration with Worldline.
 
-The original dataset is not included in this repository.
+The original training dataset and original dataset-derived demonstration transaction files are not included in this repository.
 
-Users should obtain the dataset from its original distribution page and comply with the applicable dataset license and usage conditions.
+The included synthetic demonstration and synthetic SHAP reference datasets are generated programmatically.
 
-Additional information regarding dataset attribution and licensing is available in:
+Users should obtain the original dataset from its official distribution page and comply with the applicable dataset license and usage conditions.
+
+Dataset source:
+
+https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud
+
+Additional attribution and licensing information is available in:
 
 ```text
 DATA_LICENSE.md
 ```
 
-### Reference
+### Research Reference
 
 Dal Pozzolo, A., Caelen, O., Johnson, R. A., and Bontempi, G. (2015). Calibrating Probability with Undersampling for Unbalanced Classification. IEEE Symposium Series on Computational Intelligence.
+
+---
 
 ## Disclaimer
 
@@ -695,10 +1513,21 @@ A transaction marked for review is not necessarily fraudulent, and a transaction
 
 The application should not be used as the sole basis for financial decisions, transaction blocking or real-world fraud investigations.
 
+The synthetic demonstration dataset and synthetic SHAP reference dataset are intended to demonstrate software functionality and model behavior.
+
 Do not upload sensitive financial information, actual card numbers or personally identifiable information.
+
+---
 
 ## Author
 
-**S.V.Sai Krishna Reddy**
+**S V Sai Krishna Reddy**
+
 
 GitHub: https://github.com/Sai7112
+
+Live Project: https://fraudguard-ai-skr.streamlit.app
+
+---
+
+**FraudGuard AI — An end-to-end machine learning project combining fraud detection, explainability, cost-sensitive analysis, automated testing and cloud deployment.**
