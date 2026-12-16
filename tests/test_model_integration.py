@@ -38,7 +38,7 @@ def model_bundle(request):
 @pytest.fixture(scope="session")
 def sample_data():
 
-    path = ROOT / "sample_transactions.csv"
+    path = ROOT / "synthetic_demo.csv"
 
     assert path.exists(), "Sample dataset not found."
 

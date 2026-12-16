@@ -1,10 +1,10 @@
-﻿name: FraudGuard AI CI
+name: FraudGuard AI CI
 
 on:
   push:
-    branches: [main, public-release]
+    branches: [main]
   pull_request:
-    branches: [main, public-release]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -12,8 +12,10 @@ permissions:
 
 jobs:
   test:
-    name: Core Testing and Coverage
+    name: Full Testing and Coverage
+
     runs-on: ubuntu-latest
+
     timeout-minutes: 20
 
     env:
@@ -22,6 +24,7 @@ jobs:
       OMP_NUM_THREADS: "2"
 
     steps:
+
       - name: Checkout repository
         uses: actions/checkout@v6
 
@@ -44,13 +47,34 @@ jobs:
       - name: Verify dependency compatibility
         run: python -m pip check
 
+      - name: Verify required files
+        run: |
+          test -f models/fraud.joblib
+          test -f models_v3/fraud.joblib
+          test -f synthetic_demo.csv
+          test -f reports_v3/synthetic_shap_reference.csv
+          test -f reports/test_metrics.json
+          test -f reports_v3/test_metrics.json
+
+      - name: Verify model integrity
+        run: sha256sum --check model_checksums.sha256
+
       - name: Check Python syntax
         run: |
-          python -m py_compile app_v4.py fraud_core.py logger_config.py train.py train_v3.py
+          python -m py_compile app.py
+          python -m py_compile app_v4.py
+          python -m py_compile fraud_core.py
+          python -m py_compile logger_config.py
+          python -m py_compile train.py
+          python -m py_compile train_v3.py
+          python -m py_compile generate_demo.py
+          python -m py_compile generate_shap_reference.py
+          python -m py_compile generate_roc.py
 
-      - name: Run core tests
+      - name: Run complete automated test suite
         run: |
-          python -m pytest tests/test_fraud_core.py tests/test_threshold.py -v \
+          python -m pytest tests/ -v \
+            --tb=short \
             --cov=fraud_core \
             --cov-branch \
             --cov-report=term-missing \

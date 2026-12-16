@@ -42,7 +42,7 @@ def report(folder,name):
     return json.loads(p.read_text()) if p.exists() else {}
 def table(folder,name):
     p=ROOT/folder/name
-    if p.exists(): st.dataframe(pd.read_csv(p),use_container_width=True)
+    if p.exists(): st.dataframe(pd.read_csv(p),width="stretch")
 def picture(folder,name):
     p=ROOT/folder/name
     if p.exists(): st.image(str(p))
@@ -66,21 +66,21 @@ if page=='Overview':
     st.info('Screen anonymized transactions or compare the two saved models. Metrics shown are historical test results.')
     st.caption('V2 scores are uncalibrated; V3 uses sigmoid calibration, which is not a guarantee of reliable real-world probabilities.')
 elif page=='Screen transactions':
-    source=st.radio('Input',['Demo CSV','Upload CSV','Single transaction'],horizontal=True)
+    source=st.radio('Input',['Synthetic Demo','Upload CSV','Single transaction'],horizontal=True)
     st.download_button('CSV template',pd.DataFrame(columns=features).to_csv(index=False),'template.csv')
     threshold=st.slider('Review threshold',0.,1.,min(1.,max(0.,default)),step=.000001,format='%.6f',key='threshold_'+version)
     st.caption('Priority bands are relative to the selected threshold, not validated risk categories.')
     frame=None
     try:
-        if source=='Demo CSV':
-            p=ROOT/'sample_transactions.csv'
+        if source=='Synthetic Demo':
+            p=ROOT/'synthetic_demo.csv'
             if p.exists(): frame=pd.read_csv(p)
             else: st.info('Demo CSV not found; upload a CSV instead.')
         elif source=='Upload CSV':
             f=st.file_uploader('Anonymized transactions',type='csv')
             if f: frame=pd.read_csv(f)
         else:
-            demo_path=ROOT/'sample_transactions.csv'
+            demo_path=ROOT/'synthetic_demo.csv'
             preset=st.selectbox('Input preset',['Manual']+(['Demo row 1','Demo row 2'] if demo_path.exists() else []))
             initial={f:0. for f in features}
             if preset!='Manual':
@@ -128,9 +128,14 @@ elif page=='Screen transactions':
             choice=st.selectbox('Decision',['All','Review','Not flagged']); query=st.text_input('Transaction ID contains')
             view=result if choice=='All' else result[result.decision==choice]
             if query: view=view[view.transaction_id.astype(str).str.contains(query,regex=False)]
-            st.dataframe(view.sort_values('fraud_score',ascending=False),use_container_width=True,hide_index=True,column_config={'fraud_score':st.column_config.ProgressColumn('Fraud score',min_value=0,max_value=1,format='%.6f')})
+            st.dataframe(view.sort_values('fraud_score',ascending=False),width="stretch",hide_index=True,column_config={'fraud_score':st.column_config.ProgressColumn('Fraud score',min_value=0,max_value=1,format='%.6f')})
             st.download_button('Export all predictions',result.to_csv(index=False),'predictions.csv')
-            st.caption('Demo data may overlap training; flags are not proof of fraud.')
+            st.caption(
+    "Synthetic demo transactions are artificially generated "
+    "for demonstration purposes. They do not represent real "
+    "banking transactions or establish model accuracy. "
+    "Screening flags are not proof of fraud."
+)
     except Exception as exc:
 
         logger.warning(
@@ -148,7 +153,7 @@ elif page=='Model comparison':
         r=report(d,'test_metrics.json')
         if r: rows.append({'Version':v,**{k:r.get(key) for k,key in keys.items()},'Brier':r.get('test_brier')})
     if rows:
-        df=pd.DataFrame(rows).set_index('Version'); st.dataframe(df,use_container_width=True); st.bar_chart(df[list(keys)],stack=False)
+        df=pd.DataFrame(rows).set_index('Version'); st.dataframe(df,width="stretch"); st.bar_chart(df[list(keys)],stack=False)
     for col,(v,(_,d)) in zip(st.columns(2),VERSIONS.items()):
         with col:
             st.subheader(v); r=report(d,'test_metrics.json')
@@ -180,7 +185,7 @@ elif page=='Explainability':
     if screened is None or screened[0]!=version: st.info('Screen transactions with the active model first.')
     else:
         X=screened[1]; idx=st.number_input('Transaction ID',1,len(X),1)-1
-        ref=st.file_uploader('Optional reference CSV',type='csv'); fallback=ROOT/'reports_v3/shap_reference.csv'
+        ref=st.file_uploader('Optional reference CSV',type='csv'); fallback=ROOT/'reports_v3/synthetic_shap_reference.csv'
         if st.button('Explain transaction'):
             try:
                 import shap
@@ -189,7 +194,19 @@ elif page=='Explainability':
                 with st.spinner('Computing approximate permutation SHAP…'):
                     exp=shap.Explainer(lambda a:model.predict_proba(pd.DataFrame(a,columns=features))[:,1],R.to_numpy(),algorithm='permutation',feature_names=features)
                     val=exp(X.iloc[[idx]].to_numpy(),max_evals=121); shap.plots.waterfall(val[0],show=False,max_display=12); st.pyplot(plt.gcf()); plt.close()
-                st.caption('Approximate local contributions relative to reference data; smaller background trades stability for speed.')
+                if ref is None:
+                    st.caption(
+                        "SHAP explanations use an artificially generated reference "
+                        "dataset for demonstration purposes. This background is "
+                        "not representative of real banking transactions."
+                    )
+                else:
+                    st.caption(
+                        "SHAP explanations are relative to the uploaded reference "
+                        "dataset. Their reliability depends on its quality and "
+                        "representativeness."
+                    )
+                st.caption("Approximate permutation SHAP using up to 15 background rows.")
             except Exception as exc: st.error(str(exc))
 elif page=='Data analytics':
     eda=report('reports_v3','eda.json')
@@ -197,7 +214,7 @@ elif page=='Data analytics':
         a,b,c=st.columns(3); a.metric('Original rows',f'{eda.get("rows",0):,}'); b.metric('Duplicates removed',f'{eda.get("duplicates_removed",0):,}'); c.metric('Training fraud rate',f'{eda.get("training_fraud_rate",0):.3%}')
     picture('reports_v3','class_distribution.png')
     p=ROOT/'reports_v3/feature_summary.csv'
-    if p.exists(): st.dataframe(pd.read_csv(p).rename(columns={'Unnamed: 0':'Statistic'}),hide_index=True,use_container_width=True)
+    if p.exists(): st.dataframe(pd.read_csv(p).rename(columns={'Unnamed: 0':'Statistic'}),hide_index=True,width="stretch")
 else:
     st.write('CSV → feature validation → selected ensemble → score → review threshold → human review.')
     st.write('Limitations: historical anonymized dataset, reused test split, uncertain external calibration, no production monitoring. Never upload sensitive card data. Load only trusted local model files.')

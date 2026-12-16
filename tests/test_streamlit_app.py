@@ -2,6 +2,9 @@
 
 from pathlib import Path
 
+import joblib
+import numpy as np
+import pandas as pd
 import pytest
 from streamlit.testing.v1 import AppTest
 
@@ -13,6 +16,13 @@ APP_PATH = ROOT / "app_v4.py"
 V2 = "V2 • Baseline"
 V3 = "V3 • Calibrated ensemble"
 
+MODEL_PATHS = {
+    V2: ROOT / "models" / "fraud.joblib",
+    V3: ROOT / "models_v3" / "fraud.joblib",
+}
+
+DEMO_PATH = ROOT / "synthetic_demo.csv"
+
 PAGES = [
     "Overview",
     "Screen transactions",
@@ -20,7 +30,7 @@ PAGES = [
     "Cost analysis",
     "Explainability",
     "Data analytics",
-    "About"
+    "About",
 ]
 
 
@@ -79,6 +89,64 @@ def select_model(app, version):
     assert_healthy(app)
 
     return app
+
+
+def get_threshold(app):
+    """Retrieve the active review threshold."""
+
+    return float(
+        find_widget(
+            app.slider,
+            "Review threshold"
+        ).value
+    )
+
+
+def expected_predictions(version, threshold):
+    """Calculate expected results directly from the saved model."""
+
+    model_path = MODEL_PATHS[version]
+
+    assert model_path.exists(), "Model file not found."
+    assert DEMO_PATH.exists(), "Synthetic demo file not found."
+
+    bundle = joblib.load(model_path)
+
+    model = bundle["model"]
+    features = bundle["features"]
+
+    frame = pd.read_csv(DEMO_PATH)
+
+    X = frame[features].apply(
+        pd.to_numeric,
+        errors="raise"
+    )
+
+    scores = model.predict_proba(X)[:, 1]
+
+    return pd.DataFrame({
+        "transaction_id": np.arange(1, len(X) + 1),
+
+        "fraud_score": scores,
+
+        "decision": np.where(
+            scores >= threshold,
+            "Review",
+            "Not flagged"
+        ),
+
+        "priority": np.select(
+            [
+                scores >= threshold,
+                scores >= threshold / 2
+            ],
+            [
+                "High",
+                "Elevated"
+            ],
+            default="Low"
+        )
+    })
 
 
 @pytest.fixture
@@ -159,7 +227,7 @@ def test_workspace_navigation(app, page):
 
 
 # ==================================================
-# TEST 5 AND 6: DEMO SCREENING
+# TEST 5 AND 6: SYNTHETIC DEMO SCREENING
 # ==================================================
 
 @pytest.mark.parametrize("version", [V2, V3])
@@ -169,23 +237,107 @@ def test_demo_screening(app, version):
 
     open_page(app, "Screen transactions")
 
-    total = int(get_metric(app, "Transactions"))
+    total = int(
+        get_metric(app, "Transactions")
+    )
 
-    review = int(get_metric(app, "Review"))
+    review = int(
+        get_metric(app, "Review")
+    )
 
     not_flagged = int(
         get_metric(app, "Not flagged")
     )
 
+    threshold = get_threshold(app)
+
+    expected = expected_predictions(
+        version,
+        threshold
+    )
+
+    expected_review = int(
+        (expected["decision"] == "Review").sum()
+    )
+
+    expected_not_flagged = int(
+        (expected["decision"] == "Not flagged").sum()
+    )
+
+    result = app.dataframe[0].value
+
+    # Validate transaction counts.
+
+    assert total == len(expected)
+
     assert total == 100
 
     assert review + not_flagged == total
 
-    assert review == 9
+    assert review == expected_review
 
-    assert not_flagged == 91
+    assert not_flagged == expected_not_flagged
 
-    assert len(app.dataframe[0].value) == total
+    assert len(result) == total
+
+    # Validate output columns.
+
+    assert list(result.columns) == [
+        "transaction_id",
+        "fraud_score",
+        "decision",
+        "priority"
+    ]
+
+    # Validate transaction identifiers.
+
+    assert result["transaction_id"].is_unique
+
+    assert result["transaction_id"].notna().all()
+
+    # Validate fraud scores.
+
+    assert result["fraud_score"].notna().all()
+
+    assert np.isfinite(result["fraud_score"]).all()
+
+    assert result["fraud_score"].between(0, 1).all()
+
+    # Sort both results by transaction ID.
+
+    actual_sorted = result.sort_values(
+        "transaction_id"
+    ).reset_index(drop=True)
+
+    expected_sorted = expected.sort_values(
+        "transaction_id"
+    ).reset_index(drop=True)
+
+    # Compare application scores with direct model predictions.
+
+    np.testing.assert_allclose(
+        actual_sorted["fraud_score"].to_numpy(),
+        expected_sorted["fraud_score"].to_numpy(),
+        rtol=1e-6,
+        atol=1e-8
+    )
+
+    # Verify transaction IDs, decisions and priorities.
+
+    assert (
+        actual_sorted["transaction_id"].tolist()
+        == expected_sorted["transaction_id"].tolist()
+    )
+
+    assert (
+        actual_sorted["decision"].tolist()
+        == expected_sorted["decision"].tolist()
+    )
+
+    assert (
+        actual_sorted["priority"].tolist()
+        == expected_sorted["priority"].tolist()
+    )
 
 
 # ==================================================
@@ -194,7 +346,20 @@ def test_demo_screening(app, version):
 
 def test_review_filter(app):
 
+    select_model(app, V2)
+
     open_page(app, "Screen transactions")
+
+    threshold = get_threshold(app)
+
+    expected = expected_predictions(
+        V2,
+        threshold
+    )
+
+    expected_review = expected[
+        expected["decision"] == "Review"
+    ]
 
     find_widget(
         app.selectbox,
@@ -207,9 +372,31 @@ def test_review_filter(app):
 
     result = app.dataframe[0].value
 
-    assert len(result) == 9
+    # Verify filtered transaction count.
 
-    assert (result["decision"] == "Review").all()
+    assert len(result) == len(expected_review)
+
+    assert len(result) == int(
+        get_metric(app, "Review")
+    )
+
+    # Verify all displayed decisions.
+
+    assert (
+        result["decision"] == "Review"
+    ).all()
+
+    # Verify threshold consistency.
+
+    assert (
+        result["fraud_score"] >= threshold
+    ).all()
+
+    # Verify that no expected transaction is missing.
+
+    assert set(result["transaction_id"]) == set(
+        expected_review["transaction_id"]
+    )
 
 
 # ==================================================
@@ -218,7 +405,20 @@ def test_review_filter(app):
 
 def test_not_flagged_filter(app):
 
+    select_model(app, V2)
+
     open_page(app, "Screen transactions")
+
+    threshold = get_threshold(app)
+
+    expected = expected_predictions(
+        V2,
+        threshold
+    )
+
+    expected_not_flagged = expected[
+        expected["decision"] == "Not flagged"
+    ]
 
     find_widget(
         app.selectbox,
@@ -231,11 +431,31 @@ def test_not_flagged_filter(app):
 
     result = app.dataframe[0].value
 
-    assert len(result) == 91
+    # Verify filtered transaction count.
+
+    assert len(result) == len(expected_not_flagged)
+
+    assert len(result) == int(
+        get_metric(app, "Not flagged")
+    )
+
+    # Verify all displayed decisions.
 
     assert (
         result["decision"] == "Not flagged"
     ).all()
+
+    # Verify threshold consistency.
+
+    assert (
+        result["fraud_score"] < threshold
+    ).all()
+
+    # Verify that no expected transaction is missing.
+
+    assert set(result["transaction_id"]) == set(
+        expected_not_flagged["transaction_id"]
+    )
 
 
 # ==================================================
@@ -259,7 +479,9 @@ def test_transaction_search(app):
 
     assert len(result) == 1
 
-    assert int(result.iloc[0]["transaction_id"]) == 79
+    assert int(
+        result.iloc[0]["transaction_id"]
+    ) == 79
 
 
 # ==================================================
@@ -279,9 +501,23 @@ def test_zero_threshold(app):
 
     assert_healthy(app)
 
-    assert int(get_metric(app, "Review")) == 100
+    total = int(
+        get_metric(app, "Transactions")
+    )
 
-    assert int(get_metric(app, "Not flagged")) == 0
+    assert int(
+        get_metric(app, "Review")
+    ) == total
+
+    assert int(
+        get_metric(app, "Not flagged")
+    ) == 0
+
+    result = app.dataframe[0].value
+
+    assert (
+        result["decision"] == "Review"
+    ).all()
 
 
 # ==================================================
@@ -289,6 +525,8 @@ def test_zero_threshold(app):
 # ==================================================
 
 def test_maximum_threshold(app):
+
+    select_model(app, V2)
 
     open_page(app, "Screen transactions")
 
@@ -301,13 +539,24 @@ def test_maximum_threshold(app):
 
     assert_healthy(app)
 
-    result = app.dataframe[0].value
-
-    expected = int(
-        (result["fraud_score"] >= 1.0).sum()
+    expected = expected_predictions(
+        V2,
+        1.0
     )
 
-    assert int(get_metric(app, "Review")) == expected
+    expected_review = int(
+        (expected["fraud_score"] >= 1.0).sum()
+    )
+
+    total = len(expected)
+
+    assert int(
+        get_metric(app, "Review")
+    ) == expected_review
+
+    assert int(
+        get_metric(app, "Not flagged")
+    ) == total - expected_review
 
 
 # ==================================================
@@ -315,6 +564,8 @@ def test_maximum_threshold(app):
 # ==================================================
 
 def test_single_transaction_screening(app):
+
+    select_model(app, V2)
 
     open_page(app, "Screen transactions")
 
@@ -343,13 +594,38 @@ def test_single_transaction_screening(app):
 
     assert_healthy(app)
 
-    assert int(get_metric(app, "Transactions")) == 1
+    assert int(
+        get_metric(app, "Transactions")
+    ) == 1
 
-    score = float(get_metric(app, "Fraud score"))
+    score = float(
+        get_metric(app, "Fraud score")
+    )
 
     assert 0 <= score <= 1
 
-    assert len(app.dataframe[0].value) == 1
+    result = app.dataframe[0].value
+
+    assert len(result) == 1
+
+    threshold = get_threshold(app)
+
+    expected = expected_predictions(
+        V2,
+        threshold
+    ).iloc[0]
+
+    assert np.isclose(
+        score,
+        expected["fraud_score"],
+        rtol=1e-6,
+        atol=1e-8
+    )
+
+    assert (
+        result.iloc[0]["decision"]
+        == expected["decision"]
+    )
 
 
 # ==================================================
@@ -442,15 +718,18 @@ def test_data_analytics(app):
     open_page(app, "Data analytics")
 
     assert get_metric(
-        app, "Original rows"
+        app,
+        "Original rows"
     ) == "284,807"
 
     assert get_metric(
-        app, "Duplicates removed"
+        app,
+        "Duplicates removed"
     ) == "1,081"
 
     assert get_metric(
-        app, "Training fraud rate"
+        app,
+        "Training fraud rate"
     ) == "0.167%"
 
 
